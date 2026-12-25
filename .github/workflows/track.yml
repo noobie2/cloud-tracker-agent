@@ -1,0 +1,38 @@
+name: tracker
+on:
+  schedule:
+    # Every 20 min as heartbeat; each task's own windows decide due-ness.
+    # GitHub cron is UTC + best-effort (may be delayed at peak times).
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tracker
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tracker
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+        run: python tracker.py
+      - name: Save state back to repo
+        run: |
+          git config user.name "tracker-bot"
+          git config user.email "tracker-bot@users.noreply.github.com"
+          git add state.json tasks.json
+          if ! git diff --cached --quiet; then
+            git commit -m "tracker state $(date -u +%FT%TZ)"
+            git push
+          fi

@@ -1,0 +1,32 @@
+{
+  "tasks": [
+    {
+      "id": "task1",
+      "type": "url_price",
+      "label": "Amazon headphones (example — replace URL/selector)",
+      "paused": true,
+      "url": "https://www.amazon.in/dp/EXAMPLE",
+      "price_regex": "₹\\s*([0-9,]+)",
+      "target_price": 20000,
+      "alert_drop_pct": 10,
+      "schedule": {
+        "timezone": "Asia/Kolkata",
+        "windows": [
+          { "start": "08:00", "end": "20:00", "every_minutes": 60 },
+          { "start": "23:00", "end": "04:00", "every_minutes": 30 }
+        ]
+      }
+    },
+    {
+      "id": "task2",
+      "type": "flight",
+      "label": "DEL→BOM example (replace route/date, needs SERPAPI_API_KEY)",
+      "paused": true,
+      "from": "DEL",
+      "to": "BOM",
+      "date": "2027-01-15",
+      "max_price": 6000,
+      "schedule": { "every_minutes": 480 }
+    }
+  ]
+}

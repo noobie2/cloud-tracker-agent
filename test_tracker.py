@@ -69,6 +69,72 @@ class TestFeedAndFlight(unittest.TestCase):
         payload = {"best_flights": [{"price": 6500}], "other_flights": [{"price": 5800}, {"price": 7000}]}
         self.assertEqual(tracker.extract_min_fare(payload), 5800)
 
+    def test_flight_watch_dates_and_best(self):
+        from datetime import date
+        task = {"year": 2027, "months": [3, 11], "sample_days": [1, 15], "trip_days": 7}
+        trips = tracker.sample_trips(task)
+        self.assertEqual(len(trips), 4)
+        self.assertEqual(trips[0], (date(2027, 3, 1), date(2027, 3, 8)))
+        pairs = [(date(2027, 3, 1), date(2027, 3, 8), 30000, 28000),
+                 (date(2027, 3, 15), date(2027, 3, 22), 24000, 26000),
+                 (date(2027, 11, 1), date(2027, 11, 8), None, 20000)]
+        best = tracker.best_trip(pairs)
+        self.assertEqual(best["total"], 50000)
+        self.assertEqual(best["outbound"], date(2027, 3, 15))
+
+    def test_amazon_add_gets_schedule_preset(self):
+        tasks, state = [], {"tasks": {}}
+        tracker.handle_command("/add price 40000 https://www.amazon.in/dp/B0FM3X3DW5", tasks, state)
+        self.assertEqual(tasks[0]["schedule"]["windows"][1]["every_minutes"], 30)
+        self.assertIn("a-price-whole", tasks[0]["price_regex"])
+
+    def test_help_has_reference_examples(self):
+        help_text = tracker.handle_command("/help", [], {"tasks": {}})
+        self.assertIn("/add price 40000 https://www.amazon.in/dp/", help_text)
+        self.assertIn("/add flights BOM HND,NRT,KIX 2027 3,4,6,10,11 55000 7", help_text)
+        self.assertIn("/add flight BOM HND 2027-03-01 30000", help_text)
+
+    def test_add_flights_multi_month(self):
+        tasks, state = [], {"tasks": {}}
+        reply = tracker.handle_command("/add flights BOM HND,NRT,KIX 2027 3,4,6,10,11 55000 7", tasks, state)
+        self.assertIn("Added task1", reply)
+        self.assertEqual(tasks[0]["type"], "flight_watch")
+        self.assertEqual(tasks[0]["months"], [3, 4, 6, 10, 11])
+        self.assertEqual(tasks[0]["max_total"], 55000.0)
+        self.assertEqual(tasks[0]["trip_days"], 7)
+
+    def test_natural_product_sentence(self):
+        tasks, state = [], {"tasks": {}}
+        reply = tracker.handle_command(
+            "track this product https://www.amazon.in/DJI/dp/B0FM3X3DW5/ref=sr_1_3?crid=XYZ "
+            "if it is less than 40000 then i want an alert", tasks, state)
+        self.assertIn("Added task1", reply)
+        self.assertEqual(tasks[0]["target_price"], 40000.0)
+        self.assertEqual(tasks[0]["url"], "https://www.amazon.in/dp/B0FM3X3DW5")
+        self.assertIn("schedule", tasks[0])  # amazon preset applied
+
+    def test_natural_flight_sentence(self):
+        tasks, state = [], {"tasks": {}}
+        reply = tracker.handle_command(
+            "track flights from Mumbai to Japan in the month of March, April, June, Oct "
+            "and Nov of 2027 if they are under 55000 total return", tasks, state)
+        self.assertIn("Added task1", reply)
+        t = tasks[0]
+        self.assertEqual(t["type"], "flight_watch")
+        self.assertEqual((t["from"], t["to"]), ("BOM", "HND,NRT,KIX"))
+        self.assertEqual(t["months"], [3, 4, 6, 10, 11])
+        self.assertEqual((t["year"], t["max_total"], t["trip_days"]), (2027, 55000.0, 7))
+
+    def test_natural_single_date_and_verbs_and_gibberish(self):
+        tasks, state = [], {"tasks": {}}
+        tracker.handle_command("track flights from Mumbai to Tokyo on 2027-03-01 under 30000", tasks, state)
+        self.assertEqual(tasks[0]["type"], "flight")
+        self.assertEqual(tasks[0]["to"], "HND,NRT")
+        self.assertIn("task1", tracker.handle_command("list tasks", tasks, state))
+        self.assertIn("Paused task1", tracker.handle_command("pause task1", tasks, state))
+        reply = tracker.handle_command("blah blah zzz", tasks, state)
+        self.assertIn("couldn't understand", reply)
+
     def test_commands_add_list_remove(self):
         tasks, state = [], {"tasks": {}}
         reply = tracker.handle_command("/add flight DEL BOM 2027-01-15 6000", tasks, state)

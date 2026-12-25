@@ -13,8 +13,14 @@ Full design: `PLAN.md`. Self-setup (accounts, bot, secrets): `SETUP.md`.
 
 ## Telegram commands
 
-`/add price <target> <url>` · `/add flight FROM TO YYYY-MM-DD <max>` ·
+`/add price <target> <url>` (amazon.* auto-applies the 08–20h hourly /
+23–04h half-hourly IST schedule) · `/add flight FROM TO YYYY-MM-DD <max>` ·
+`/add flights FROM TO_CSV YEAR MONTHS_CSV <max_total> [trip_days]` (weekly
+multi-month scan, e.g. BOM→HND,NRT,KIX 2027 Mar–Nov) ·
 `/add news <rss_url>` · `/list` · `/pause|/resume|/remove <id>` ·
+Plain sentences also work (pattern-parsed, no LLM/key needed), e.g.
+"track this product <url> if less than 40000" and "track flights from
+Mumbai to Japan in March, April, June, Oct and Nov of 2027 under 55000".
 `/status` · `/ping` · `/help`
 
 Commands are picked up at the next scheduled run (≤ ~20 min later) because

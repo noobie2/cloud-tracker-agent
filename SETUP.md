@@ -43,11 +43,15 @@ encrypted secret fields. The code only ever sees them on GitHub's runners.
    which shows your numeric ID.)
 4. Done — the tracker sends to that chat ID and listens for your commands.
 
-## C. SerpApi (later, only for live flight tests, ~2 min)
+## C. SerpApi key — where to find it (only for live flight checks, ~2 min)
 
-1. Sign up free at serpapi.com (250 searches/mo free).
-2. Copy the API key from its dashboard into GitHub secret
-   `SERPAPI_API_KEY`. Not needed for news/product tracking.
+1. Go to **serpapi.com** → Sign up (free plan: 250 searches/mo, no card).
+   You can sign up with Google/GitHub/email — on serpapi.com only.
+2. After logging in, open **serpapi.com/dashboard** — your **API Key** is
+   shown there (also under Account → API Key). Copy it.
+3. Paste it **only** into GitHub secret `SERPAPI_API_KEY`
+   (Settings → Secrets and variables → Actions). Never paste it in chat
+   or commit it. Not needed for news/product tracking.
 
 ## D. Custom check schedules (e.g. your Amazon example) — easily doable
 

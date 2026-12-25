@@ -4,12 +4,38 @@
       "id": "task1",
       "type": "news",
       "label": "Tech news (Google News)",
-      "feeds": [
-        "https://news.google.com/rss/search?q=technology+AI&hl=en-IN&gl=IN&ceid=IN:en"
-      ],
+      "feeds": ["https://news.google.com/rss/search?q=technology+AI&hl=en-IN&gl=IN&ceid=IN:en"],
+      "schedule": { "every_minutes": 1440 }
+    },
+    {
+      "id": "task2",
+      "type": "url_price",
+      "label": "DJI Action 6 — Amazon",
+      "url": "https://www.amazon.in/dp/B0FM3X3DW5",
+      "price_regex": "a-price-whole\">([\\d,]+)",
+      "target_price": 40000,
+      "alert_drop_pct": 10,
       "schedule": {
-        "every_minutes": 1440
+        "timezone": "Asia/Kolkata",
+        "windows": [
+          { "start": "08:00", "end": "20:00", "every_minutes": 60 },
+          { "start": "23:00", "end": "04:00", "every_minutes": 30 }
+        ]
       }
+    },
+    {
+      "id": "task3",
+      "type": "flight_watch",
+      "label": "Mumbai→Japan 2027 (Mar/Apr/Jun/Oct/Nov)",
+      "paused": true,
+      "from": "BOM",
+      "to": "HND,NRT,KIX",
+      "year": 2027,
+      "months": [3, 4, 6, 10, 11],
+      "sample_days": [1, 15],
+      "trip_days": 7,
+      "max_total": 55000,
+      "schedule": { "every_minutes": 10080 }
     }
   ]
 }

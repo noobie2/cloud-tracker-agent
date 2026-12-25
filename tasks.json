@@ -4,8 +4,12 @@
       "id": "task1",
       "type": "news",
       "label": "Tech news (Google News)",
-      "feeds": ["https://news.google.com/rss/search?q=technology+AI&hl=en-IN&gl=IN&ceid=IN:en"],
-      "schedule": { "every_minutes": 1440 }
+      "feeds": [
+        "https://news.google.com/rss/search?q=technology+AI&hl=en-IN&gl=IN&ceid=IN:en"
+      ],
+      "schedule": {
+        "every_minutes": 1440
+      }
     }
   ]
 }

@@ -1,1 +1,11 @@
-{}
+{
+  "tasks": {
+    "task1": {
+      "consecutive_failures": 1,
+      "last_checked_at": "2026-12-25T05:01:20.389303+00:00"
+    }
+  },
+  "tg_offset": 273653833,
+  "heartbeat_sent": true,
+  "seen_links": []
+}

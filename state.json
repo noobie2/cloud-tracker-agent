@@ -6,8 +6,8 @@
       "last_value": "95 new"
     },
     "task2": {
-      "consecutive_failures": 3,
-      "last_checked_at": "2026-12-28T20:44:41.324801+00:00",
+      "consecutive_failures": 0,
+      "last_checked_at": "2026-12-29T03:16:21.346130+00:00",
       "last_value": 44990.0
     },
     "task3": {}
